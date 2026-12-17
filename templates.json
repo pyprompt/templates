@@ -5,21 +5,36 @@
       "title": "Solar System",
       "summary": "A 3D solar system demo with the Sun and eight textured planets in animated orbits.",
       "repo": "pyprompt/solarsystem",
-      "ref": "v0.1.0",
+      "ref": "v0.1.1",
       "color": "indigo",
       "image": "images/solarsystem.png",
       "symbol": "globe.europe.africa",
-      "requires": "2.5.1"
+      "requires": "2.5.1",
+      "platforms": [
+        "iphone",
+        "ipad",
+        "mac",
+        "vision",
+        "clip"
+      ]
     },
     {
       "title": "Suddenly an Ogre",
       "summary": "An offline, choose-your-own-path fantasy gamebook designed for Apple Watch screens.",
       "repo": "pyprompt/suddenly-an-ogre",
-      "ref": "v0.1.0",
+      "ref": "v0.1.1",
       "color": "#EBC282",
       "image": "images/suddenly-an-ogre.png",
       "symbol": "book",
-      "requires": "2.5.1"
+      "requires": "2.5.1",
+      "platforms": [
+        "iphone",
+        "ipad",
+        "mac",
+        "vision",
+        "watch",
+        "clip"
+      ]
     }
   ],
   "packages": [
@@ -31,7 +46,14 @@
       "ref": "v0.1.1",
       "color": "orange",
       "symbol": "sparkles",
-      "requires": "2.5.0"
+      "requires": "2.5.0",
+      "platforms": [
+        "iphone",
+        "ipad",
+        "mac",
+        "vision",
+        "clip"
+      ]
     }
   ],
   "suggested": [
