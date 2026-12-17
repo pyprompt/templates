@@ -10,7 +10,7 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
   "templates": [
     {
       "title": "Solar System",
-      "summary": "The Sun and eight textured planets in animated orbits",
+      "summary": "A 3D solar system demo with the Sun and eight textured planets in animated orbits.",
       "repo": "pyprompt/solarsystem",
       "ref": "v0.1.0",
       "color": "indigo",
@@ -25,7 +25,7 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
 | Field | |
 | --- | --- |
 | `title` | The name shown. |
-| `summary` | One line under the title, on its landing page. |
+| `summary` | One line under the title, on its landing page. Copy the project's `pyproject.toml` `description`, which the app shows once the project is added. |
 | `repo` | `owner/name` on GitHub, or an HTTPS clone address. |
 | `ref` | The tag, branch or commit to check out. Pin a tag, so a template keeps matching the app versions it was written for. |
 | `color` | Optional: a colour name such as `indigo`, or a hex such as `#EBC282`, as in a project's `[tool.pyprompt]`. |
