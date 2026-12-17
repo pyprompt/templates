@@ -37,8 +37,6 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
 
 ## Publishing
 
-1. Change `templates.json` or `images`, and commit.
-2. Zip them: `zip -r templates-v1.zip templates.json images`.
-3. Publish a release with a date tag, such as `2026.12.15`, and `templates-v1.zip` as its asset. Every installed PyPrompt picks it up at its next launch.
+The `Update templates` workflow publishes it: daily, by hand (Actions → Update templates → Run workflow), and on every push to `main` that changes `templates.json` or `images`. It runs [`update.py`](update.py), which moves each demo to its repository's newest version tag and copies that tag's `pyproject.toml`: `description` as `summary`, and `[tool.pyprompt]`'s `name`, `color` and `requires`. If anything changed, it commits, zips `templates.json` and `images` into `templates-v1.zip`, and publishes a release with a date tag, such as `2026.12.15`. Every installed PyPrompt picks it up at its next launch.
 
-A demo's new version gets a new tag in its own repository (`v0.2.0`) and a new templates release naming it. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.
+So a demo's new version is only a new tag in its own repository (`v0.2.0`); a new demo, an image or a symbol is a commit here. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.

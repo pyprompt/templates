@@ -1,0 +1,51 @@
+# Keeps templates.json in step with the demos, and publishes it: daily, by hand, and when main changes it.
+name: Update templates
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["templates.json", "images/**"]
+
+permissions:
+  contents: write
+
+concurrency: update-templates
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update from the demos
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 update.py
+      - name: Commit
+        id: commit
+        run: |
+          if git diff --quiet templates.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898273+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Update templates from the demos"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A push to main publishes what it changed; the other runs only what the script changed.
+      - name: Release
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -r templates-v1.zip templates.json images
+          tag=$(date -u +%Y.%m.%d)
+          n=1
+          while gh release view "$tag" >/dev/null 2>&1; do n=$((n + 1)); tag="$(date -u +%Y.%m.%d).$n"; done
+          gh release create "$tag" templates-v1.zip --title "$tag" --notes "Templates as of $(git rev-parse --short HEAD)."
