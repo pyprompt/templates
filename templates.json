@@ -28,10 +28,10 @@
       "title": "View Effects",
       "summary": "Metal view effects for PyPrompt: Wind, Burn and Ripple, wrapped around any view.",
       "repo": "pyprompt/view_effects",
-      "ref": "v0.1.0",
+      "ref": "v0.1.1",
       "color": "orange",
       "symbol": "sparkles",
-      "requires": "2.5.1"
+      "requires": "2.5.0"
     }
   ],
   "suggested": [
