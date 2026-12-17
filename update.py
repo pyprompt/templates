@@ -1,6 +1,6 @@
 """Updates templates.json from the demos and packages themselves: each entry moves to its repository's
-newest version tag, and takes its summary, title, colour, symbol and minimum app version from that tag's
-pyproject.toml.
+newest version tag, and takes its summary, title, colour, symbol, minimum app version and platforms from
+that tag's pyproject.toml.
 
     python3 update.py
 
@@ -71,6 +71,7 @@ def update(template: dict) -> list[str]:
         "color": tool.get("color"),
         "symbol": symbol(tool.get("icon")),
         "requires": minimum(tool.get("requires-version")) or tool.get("requires"),
+        "platforms": tool.get("platforms"),
     }
     changes = []
     for key, value in wanted.items():
