@@ -1,6 +1,6 @@
 # PyPrompt templates
 
-The demo projects PyPrompt offers at the end of its home screen's Projects. Each one is a repository PyPrompt clones into a new project when you tap **Add Project**, so its files, textures and models live there, not in the app.
+The demo projects PyPrompt offers at the end of its home screen's Projects, and the packages its Add Dependency sheet suggests. Each demo is a repository PyPrompt clones into a new project when you tap **Add Project**, so its files, textures and models live there, not in the app.
 
 PyPrompt reads the **latest release** of this repository: its `templates-v1.zip` asset holds [`templates.json`](templates.json) and the `images` folder, at the zip's top level. The app downloads the zip only when the latest release's tag has changed, and keeps the last one for offline use.
 
@@ -18,6 +18,21 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
       "symbol": "globe.europe.africa",
       "requires": "2.5.1"
     }
+  ],
+  "packages": [
+    {
+      "name": "view_effects",
+      "title": "View Effects",
+      "summary": "Metal view effects for PyPrompt: Wind, Burn and Ripple, wrapped around any view.",
+      "repo": "pyprompt/view_effects",
+      "ref": "v0.1.0",
+      "color": "orange",
+      "symbol": "sparkles",
+      "requires": "2.5.1"
+    }
+  ],
+  "suggested": [
+    { "name": "rich", "summary": "Render rich text, tables, progress bars, syntax highlighting, markdown" }
   ]
 }
 ```
@@ -33,10 +48,24 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
 | `symbol` | Optional: an SF Symbol name, shown when there's no `image`. |
 | `requires` | Optional: the lowest PyPrompt version that runs it; older versions hide it. |
 
+### `packages`
+
+Git packages from `pyprompt/*` repositories, shown under **PyPrompt** at the top of Add Dependency while the project doesn't have them yet. Adding one writes `<name> @ git+https://github.com/<repo>@<ref>` to the project's dependencies. Every field of a template applies except `image`, plus:
+
+| Field | |
+| --- | --- |
+| `name` | Optional: the package's name, as in its `pyproject.toml`; the repository's name without it. |
+
+Make a package's repository public before listing it: a private one fails to clone.
+
+### `suggested`
+
+PyPI packages shown under **Suggested** in Add Dependency, in this order: each a `name` and a one-line `summary`, both shown as they are, with no lookup. List only packages with a pure-Python wheel, their dependencies' too. Without the key, or with an empty list, the section is left out.
+
 `version` is the file's format; PyPrompt ignores a file whose version it doesn't know.
 
 ## Publishing
 
-The `Update templates` workflow publishes it: daily, by hand (Actions → Update templates → Run workflow), and on every push to `main` that changes `templates.json` or `images`. It runs [`update.py`](update.py), which moves each demo to its repository's newest version tag and copies that tag's `pyproject.toml`: `description` as `summary`, and `[tool.pyprompt]`'s `name`, `color` and `requires`. If anything changed, it commits, zips `templates.json` and `images` into `templates-v1.zip`, and publishes a release with a date tag, such as `2026.12.15`. Every installed PyPrompt picks it up at its next launch.
+The `Update templates` workflow publishes it: daily, by hand (Actions → Update templates → Run workflow), and on every push to `main` that changes `templates.json` or `images`. It runs [`update.py`](update.py), which moves each demo and package to its repository's newest version tag and copies that tag's `pyproject.toml`: `description` as `summary`, and `[tool.pyprompt]`'s `name` as `title`, `color`, `icon` as `symbol` when it's an SF Symbol, and the version in `requires-version = ">=…"` as `requires`. If anything changed, it commits, zips `templates.json` and `images` into `templates-v1.zip`, and publishes a release with a date tag, such as `2026.12.15`. Every installed PyPrompt picks it up at its next launch.
 
-So a demo's new version is only a new tag in its own repository (`v0.2.0`); a new demo, an image or a symbol is a commit here. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.
+So a demo's or a package's new version is only a new tag in its own repository (`v0.2.0`); a new demo or package, an image, or a change to `suggested` is a commit here. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.

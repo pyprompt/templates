@@ -1,5 +1,6 @@
-"""Updates templates.json from the demos themselves: each template moves to its repository's newest
-version tag, and takes its summary, title, colour and minimum app version from that tag's pyproject.toml.
+"""Updates templates.json from the demos and packages themselves: each entry moves to its repository's
+newest version tag, and takes its summary, title, colour, symbol and minimum app version from that tag's
+pyproject.toml.
 
     python3 update.py
 
@@ -39,13 +40,27 @@ def project(repo: str, ref: str) -> dict:
     return tomllib.loads(base64.b64decode(content).decode())
 
 
+def minimum(specifier: str | None) -> str | None:
+    """`2.5.1` from `requires-version = ">=2.5.1"`; None for any other specifier."""
+    if specifier and (match := re.fullmatch(r"\s*>=\s*([0-9][0-9.]*)\s*", specifier)):
+        return match.group(1)
+    return None
+
+
+def symbol(icon: str | None) -> str | None:
+    """`[tool.pyprompt]`'s `icon` when it's an SF Symbol's name rather than an image file."""
+    if icon and not re.search(r"\.(png|jpe?g|heic)$", icon, re.IGNORECASE):
+        return icon
+    return None
+
+
 def update(template: dict) -> list[str]:
     repo = template["repo"]
     if "/" not in repo or repo.startswith("http"):
         return []
     ref = newest_tag(repo)
     if ref is None:
-        print(f"warning: {repo} has no version tag; kept {template['ref']}", file=sys.stderr)
+        print(f"warning: {repo} has no version tag; kept {template.get('ref')}", file=sys.stderr)
         return []
     settings = project(repo, ref)
     tool = settings.get("tool", {}).get("pyprompt", {})
@@ -54,19 +69,21 @@ def update(template: dict) -> list[str]:
         "summary": settings.get("project", {}).get("description"),
         "title": tool.get("name"),
         "color": tool.get("color"),
-        "requires": tool.get("requires"),
+        "symbol": symbol(tool.get("icon")),
+        "requires": minimum(tool.get("requires-version")) or tool.get("requires"),
     }
     changes = []
     for key, value in wanted.items():
         if value is not None and template.get(key) != value:
-            changes.append(f"{template['title']}: {key} {template.get(key)!r} -> {value!r}")
+            changes.append(f"{template.get('title', repo)}: {key} {template.get(key)!r} -> {value!r}")
             template[key] = value
     return changes
 
 
 def main() -> None:
     catalog = json.loads(FILE.read_text())
-    changes = [change for template in catalog["templates"] for change in update(template)]
+    entries = catalog["templates"] + catalog.get("packages", [])
+    changes = [change for entry in entries for change in update(entry)]
     if changes:
         FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
     print("\n".join(changes) or "no changes")
