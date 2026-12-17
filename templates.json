@@ -20,6 +20,16 @@
       "image": "images/suddenly-an-ogre.png",
       "symbol": "book",
       "requires": "2.5.1"
+    },
+    {
+      "title": "Lantern Catch",
+      "summary": "A small 3D tap game: catch the rising lanterns of the target colour. Plays in AR on iPhone and iPad, and in your room on Vision Pro.",
+      "repo": "pyprompt/lantern-catch",
+      "ref": "v0.1.0",
+      "color": "orange",
+      "image": "images/lantern-catch.png",
+      "symbol": "flame",
+      "requires": "2.5.1"
     }
   ],
   "packages": [
