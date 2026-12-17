@@ -24,7 +24,7 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
       "name": "view_effects",
       "title": "View Effects",
       "summary": "Metal view effects for PyPrompt: Wind, Burn and Ripple, wrapped around any view.",
-      "repo": "pyprompt/view_effects",
+      "repo": "pyprompt/view-effects",
       "ref": "v0.1.0",
       "color": "orange",
       "symbol": "sparkles",
