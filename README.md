@@ -10,7 +10,7 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
   "templates": [
     {
       "title": "Solar System",
-      "summary": "The Sun and eight textured planets in animated orbits",
+      "summary": "A 3D solar system demo with the Sun and eight textured planets in animated orbits.",
       "repo": "pyprompt/solarsystem",
       "ref": "v0.1.0",
       "color": "indigo",
@@ -25,7 +25,7 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
 | Field | |
 | --- | --- |
 | `title` | The name shown. |
-| `summary` | One line under the title, on its landing page. |
+| `summary` | One line under the title, on its landing page. Copy the project's `pyproject.toml` `description`, which the app shows once the project is added. |
 | `repo` | `owner/name` on GitHub, or an HTTPS clone address. |
 | `ref` | The tag, branch or commit to check out. Pin a tag, so a template keeps matching the app versions it was written for. |
 | `color` | Optional: a colour name such as `indigo`, or a hex such as `#EBC282`, as in a project's `[tool.pyprompt]`. |
@@ -37,8 +37,6 @@ PyPrompt reads the **latest release** of this repository: its `templates-v1.zip`
 
 ## Publishing
 
-1. Change `templates.json` or `images`, and commit.
-2. Zip them: `zip -r templates-v1.zip templates.json images`.
-3. Publish a release with a date tag, such as `2026.12.15`, and `templates-v1.zip` as its asset. Every installed PyPrompt picks it up at its next launch.
+The `Update templates` workflow publishes it: daily, by hand (Actions → Update templates → Run workflow), and on every push to `main` that changes `templates.json` or `images`. It runs [`update.py`](update.py), which moves each demo to its repository's newest version tag and copies that tag's `pyproject.toml`: `description` as `summary`, and `[tool.pyprompt]`'s `name`, `color` and `requires`. If anything changed, it commits, zips `templates.json` and `images` into `templates-v1.zip`, and publishes a release with a date tag, such as `2026.12.15`. Every installed PyPrompt picks it up at its next launch.
 
-A demo's new version gets a new tag in its own repository (`v0.2.0`) and a new templates release naming it. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.
+So a demo's new version is only a new tag in its own repository (`v0.2.0`); a new demo, an image or a symbol is a commit here. A change to the file's format ships `templates-v2.zip` beside `templates-v1.zip`, so older apps keep working.

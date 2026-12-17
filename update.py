@@ -1,0 +1,76 @@
+"""Updates templates.json from the demos themselves: each template moves to its repository's newest
+version tag, and takes its summary, title, colour and minimum app version from that tag's pyproject.toml.
+
+    python3 update.py
+
+Prints what changed and leaves the file alone when nothing did. Uses GITHUB_TOKEN when it's set.
+"""
+import base64
+import json
+import os
+import re
+import sys
+import tomllib
+import urllib.request
+from pathlib import Path
+
+FILE = Path(__file__).with_name("templates.json")
+
+
+def api(path: str):
+    request = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json"})
+    if token := os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def newest_tag(repo: str) -> str | None:
+    """The highest `v1.2.3` or `1.2.3` tag."""
+    versions = []
+    for tag in api(f"repos/{repo}/tags?per_page=100"):
+        if match := re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag["name"]):
+            versions.append((tuple(map(int, match.groups())), tag["name"]))
+    return max(versions)[1] if versions else None
+
+
+def project(repo: str, ref: str) -> dict:
+    content = api(f"repos/{repo}/contents/pyproject.toml?ref={ref}")["content"]
+    return tomllib.loads(base64.b64decode(content).decode())
+
+
+def update(template: dict) -> list[str]:
+    repo = template["repo"]
+    if "/" not in repo or repo.startswith("http"):
+        return []
+    ref = newest_tag(repo)
+    if ref is None:
+        print(f"warning: {repo} has no version tag; kept {template['ref']}", file=sys.stderr)
+        return []
+    settings = project(repo, ref)
+    tool = settings.get("tool", {}).get("pyprompt", {})
+    wanted = {
+        "ref": ref,
+        "summary": settings.get("project", {}).get("description"),
+        "title": tool.get("name"),
+        "color": tool.get("color"),
+        "requires": tool.get("requires"),
+    }
+    changes = []
+    for key, value in wanted.items():
+        if value is not None and template.get(key) != value:
+            changes.append(f"{template['title']}: {key} {template.get(key)!r} -> {value!r}")
+            template[key] = value
+    return changes
+
+
+def main() -> None:
+    catalog = json.loads(FILE.read_text())
+    changes = [change for template in catalog["templates"] for change in update(template)]
+    if changes:
+        FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
+    print("\n".join(changes) or "no changes")
+
+
+if __name__ == "__main__":
+    main()
