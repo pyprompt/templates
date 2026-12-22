@@ -5,7 +5,7 @@
       "title": "Solar System",
       "summary": "A 3D solar system demo with the Sun and eight textured planets in animated orbits.",
       "repo": "pyprompt/solarsystem",
-      "ref": "v0.1.2",
+      "ref": "v0.2.0",
       "color": "indigo",
       "image": "images/solarsystem.png",
       "symbol": "globe.europe.africa",
