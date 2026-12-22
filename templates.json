@@ -18,6 +18,18 @@
       ]
     },
     {
+      "title": "FUSE 2048",
+      "summary": "FUSE is a night-sky take on 2048. Swipe to merge matching tiles, build streaks, and earn bonus tiles under an animated aurora.",
+      "repo": "pyprompt/fuse",
+      "ref": "v0.1.1",
+      "color": "purple",
+      "image": "images/fuse.png",
+      "requires": "2.5.1",
+      "platforms": [
+        "ios"
+      ]
+    },
+    {
       "title": "Suddenly an Ogre",
       "summary": "An offline, choose-your-own-path fantasy gamebook designed for Apple Watch screens.",
       "repo": "pyprompt/suddenly-an-ogre",
