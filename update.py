@@ -35,6 +35,12 @@ def newest_tag(repo: str) -> str | None:
     return max(versions)[1] if versions else None
 
 
+def pinned_alpha(ref: str | None, newest: str | None) -> bool:
+    """Whether `ref` is an alpha, beta or candidate, such as `v1.2.3a1`, of a version not tagged yet."""
+    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:a|b|rc)\d+", ref or "")
+    return bool(match) and (newest is None or tuple(map(int, match.groups())) > tuple(map(int, newest.lstrip("v").split("."))))
+
+
 def project(repo: str, ref: str) -> dict:
     content = api(f"repos/{repo}/contents/pyproject.toml?ref={ref}")["content"]
     return tomllib.loads(base64.b64decode(content).decode())
@@ -59,6 +65,8 @@ def update(template: dict) -> list[str]:
     if "/" not in repo or repo.startswith("http"):
         return []
     ref = newest_tag(repo)
+    if pinned_alpha(template.get("ref"), ref):
+        ref = template["ref"]
     if ref is None:
         print(f"warning: {repo} has no version tag; kept {template.get('ref')}", file=sys.stderr)
         return []
@@ -85,6 +93,9 @@ def main() -> None:
     catalog = json.loads(FILE.read_text())
     entries = catalog["templates"] + catalog.get("packages", [])
     changes = [change for entry in entries for change in update(entry)]
+    # Once an alpha's version is out, its entry is the same as the one for older versions of PyPrompt.
+    listed = {(entry["repo"], entry.get("ref")): entry for entry in reversed(catalog["templates"])}
+    catalog["templates"] = [entry for entry in catalog["templates"] if listed[entry["repo"], entry.get("ref")] is entry]
     if changes:
         FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
     print("\n".join(changes) or "no changes")
