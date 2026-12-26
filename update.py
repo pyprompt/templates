@@ -1,6 +1,7 @@
 """Updates templates.json from the demos and packages themselves: each entry moves to its repository's
 newest version tag, and takes its summary, title, colour, symbol, minimum app version and platforms from
-that tag's pyproject.toml.
+that tag's pyproject.toml. A demo whose new version needs a newer PyPrompt gets a second entry, below the
+one that older versions of PyPrompt keep.
 
     python3 update.py
 
@@ -60,6 +61,23 @@ def symbol(icon: str | None) -> str | None:
     return None
 
 
+def number(version: str | None) -> tuple[int, ...]:
+    return tuple(map(int, (version or "0").split(".")))
+
+
+def update_demos(templates: list[dict]) -> list[str]:
+    """Updates each repository's last entry, for the newest PyPrompt; the ones above it stay as they are."""
+    changes = []
+    last = {entry["repo"]: entry for entry in templates}
+    for entry in last.values():
+        old = dict(entry)
+        changes += update(entry)
+        if number(entry.get("requires")) > number(old.get("requires")):
+            changes.append(f"{old['title']}: {old.get('ref')} stays for PyPrompt {old.get('requires', 'of any version')}")
+            templates.insert(next(i for i, other in enumerate(templates) if other is entry), old)
+    return changes
+
+
 def update(template: dict) -> list[str]:
     repo = template["repo"]
     if "/" not in repo or repo.startswith("http"):
@@ -91,11 +109,8 @@ def update(template: dict) -> list[str]:
 
 def main() -> None:
     catalog = json.loads(FILE.read_text())
-    entries = catalog["templates"] + catalog.get("packages", [])
-    changes = [change for entry in entries for change in update(entry)]
-    # Once an alpha's version is out, its entry is the same as the one for older versions of PyPrompt.
-    listed = {(entry["repo"], entry.get("ref")): entry for entry in reversed(catalog["templates"])}
-    catalog["templates"] = [entry for entry in catalog["templates"] if listed[entry["repo"], entry.get("ref")] is entry]
+    changes = update_demos(catalog["templates"])
+    changes += [change for entry in catalog.get("packages", []) for change in update(entry)]
     if changes:
         FILE.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
     print("\n".join(changes) or "no changes")
